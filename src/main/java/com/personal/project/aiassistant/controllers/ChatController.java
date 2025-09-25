@@ -1,34 +1,39 @@
 package com.personal.project.aiassistant.controllers;
 
-import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.MessageWindowChatMemory;
-import org.springframework.ai.ollama.OllamaChatModel;
+import com.personal.project.aiassistant.dto.requests.ChatRequest;
+import com.personal.project.aiassistant.services.ChatService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
 
-import java.util.UUID;
-
 @RestController
-@RequestMapping("/api/chat")
+@Validated
+@RequestMapping("/chat")
 public class ChatController {
 
-    private final OllamaChatModel chatModel;
-    private final ChatMemory chatMemory;
-    private final String conversationId = UUID.randomUUID().toString();
+    private final ChatService chatService;
 
     @Autowired
-    public ChatController(OllamaChatModel chatModel, ChatMemory chatMemory) {
-        this.chatModel = chatModel;
-        this.chatMemory = MessageWindowChatMemory.builder().maxMessages(100).build();
+    public ChatController(ChatService chatService) {
+        this.chatService = chatService;
     }
 
-    @GetMapping(value = "/ask-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> askStream(@RequestParam String question) {
-        return chatModel.stream(question).map(word -> word + " ");
+    @PostMapping("/ask")
+    public ResponseEntity<String> ask(@Valid @RequestBody ChatRequest request) {
+            String response = chatService.chat(request.message());
+            return ResponseEntity.ok(response);
+    }
+
+    @PostMapping(value = "/ask-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public ResponseEntity<Flux<String>> askStream(@Valid @RequestBody ChatRequest request) {
+        Flux<String> response = chatService.chatStream(request.message());
+        return ResponseEntity.ok(response);
     }
 }

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Authentication Success</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .success-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success-header {
+            color: #28a745;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .info-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .token-display {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+        .copy-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .copy-btn:hover {
+            background-color: #0056b3;
+        }
+        .back-btn {
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .back-btn:hover {
+            background-color: #545b62;
+        }
+        .provider-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .google-badge {
+            background-color: #4285f4;
+            color: white;
+        }
+        .github-badge {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-header">
+            <h1>🎉 Authentication Successful!</h1>
+            <p>You have been successfully authenticated via OAuth2</p>
+        </div>
+
+        <div class="info-section">
+            <h3>User Information</h3>
+            <p><strong>Email:</strong> <span th:text="${user}">Loading...</span></p>
+            <p><strong>Provider:</strong> <span th:utext="${#strings.equals(provider, 'google') ? '<span class=\'provider-badge google-badge\'>Google</span>' : (#strings.equals(provider, 'github') ? '<span class=\'provider-badge github-badge\'>GitHub</span>' : provider)}">Loading...</span></p>
+            <p><strong>Authentication Time:</strong> <span th:text="${#temporals.format(timestamp, 'dd/MM/yyyy HH:mm:ss')}">Loading...</span></p>
+            <p><strong>Session ID:</strong> <span th:text="${sessionId}">Loading...</span></p>
+        </div>
+
+        <div class="info-section">
+            <h3>JWT Token</h3>
+            <p>Your JWT token has been generated successfully. Use this token for authenticated API requests.</p>
+            <div class="token-display" th:text="${token}">Loading token...</div>
+            <button class="copy-btn" onclick="copyToken()">Copy Token</button>
+        </div>
+
+        <div class="info-section">
+            <h3>Next Steps</h3>
+            <ul>
+                <li>Store this JWT token securely</li>
+                <li>Include it in the Authorization header: <code>Authorization: Bearer YOUR_TOKEN</code></li>
+                <li>Use it to access protected API endpoints</li>
+                <li>The token will expire in 1 hour</li>
+            </ul>
+        </div>
+
+        <a href="/oauth-test.html" class="back-btn">← Back to OAuth Test</a>
+    </div>
+
+    <script th:inline="javascript">
+        function copyToken() {
+            const token = /*[[${token}]]*/ 'No token';
+            if (token && token !== 'No token received') {
+                navigator.clipboard.writeText(token).then(() => {
+                    const btn = document.querySelector('.copy-btn');
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    btn.style.backgroundColor = '#28a745';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.backgroundColor = '#007bff';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy token:', err);
+                    alert('Failed to copy token. Please copy it manually.');
+                });
+            }
+        }
+
+        // Auto-copy token to clipboard after a short delay
+        setTimeout(() => {
+            const token = /*[[${token}]]*/ 'No token';
+            if (token && token !== 'No token received') {
+                copyToken();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
+

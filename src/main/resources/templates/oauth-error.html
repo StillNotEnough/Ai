@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Authentication Error</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .error-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .error-header {
+            color: #dc3545;
+            margin-bottom: 30px;
+        }
+        .error-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+        .error-details {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .back-btn {
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        .back-btn:hover {
+            background-color: #545b62;
+        }
+        .retry-btn {
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: inline-block;
+            margin: 10px;
+        }
+        .retry-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-header">
+            <div class="error-icon">❌</div>
+            <h1>Authentication Failed</h1>
+            <p>There was an error during the OAuth2 authentication process</p>
+        </div>
+
+        <div class="error-message" th:text="${errorDescription}">
+            An unexpected error occurred during authentication.
+        </div>
+
+        <div class="error-details">
+            <h3>Error Details</h3>
+            <p><strong>Error Type:</strong> <span th:text="${errorType}">Unknown</span></p>
+            <p><strong>Timestamp:</strong> <span th:text="${#temporals.format(timestamp, 'dd/MM/yyyy HH:mm:ss')}">Loading...</span></p>
+            <p><strong>Session ID:</strong> <span th:text="${sessionId}">N/A</span></p>
+        </div>
+
+        <div class="error-details">
+            <h3>Possible Causes</h3>
+            <ul style="text-align: left;">
+                <li>OAuth2 provider configuration issues</li>
+                <li>Network connectivity problems</li>
+                <li>Invalid or expired OAuth2 credentials</li>
+                <li>Database connection issues</li>
+                <li>JWT token generation problems</li>
+            </ul>
+        </div>
+
+        <div class="error-details">
+            <h3>Troubleshooting Steps</h3>
+            <ol style="text-align: left;">
+                <li>Check your internet connection</li>
+                <li>Verify OAuth2 app configuration in Google/GitHub</li>
+                <li>Ensure environment variables are set correctly</li>
+                <li>Check application logs for detailed error information</li>
+                <li>Try logging in again</li>
+            </ol>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <a href="/oauth-test.html" class="retry-btn">Try Again</a>
+            <a href="/oauth-test.html" class="back-btn">Back to Test Page</a>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Log error for debugging
+        const errorType = /*[[${errorType}]]*/ 'unknown_error';
+        const errorDescription = /*[[${errorDescription}]]*/ 'An unexpected error occurred';
+        
+        console.error('OAuth2 Error:', {
+            type: errorType,
+            description: errorDescription,
+            timestamp: /*[[${#temporals.format(timestamp, 'yyyy-MM-dd HH:mm:ss')}]]*/ new Date().toISOString(),
+            url: window.location.href,
+            userAgent: navigator.userAgent
+        });
+    </script>
+</body>
+</html>
+

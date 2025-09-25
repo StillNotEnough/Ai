@@ -1,5 +1,6 @@
 package com.personal.project.aiassistant.models;
 
+import com.personal.project.aiassistant.enums.Role;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotEmpty;
@@ -13,8 +14,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 
 import java.time.LocalDateTime;
 
-@Entity
 @Data
+@Entity
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "User")
@@ -48,6 +49,10 @@ public class User {
     @LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Enumerated
+    @Column(name = "role", nullable = false)
+    private Role role;
 
     public User(String username, String password, String email) {
         this.username = username;

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .oauth-button {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            font-size: 16px;
+        }
+        .google-btn {
+            background-color: #4285f4;
+        }
+        .github-btn {
+            background-color: #333;
+        }
+        .oauth-button:hover {
+            opacity: 0.8;
+        }
+        .info {
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>OAuth2 Authentication Test</h1>
+    
+    <div class="info">
+        <h3>Available OAuth2 Providers:</h3>
+        <div id="providers">Loading...</div>
+    </div>
+    
+    <div class="info">
+        <h3>Login URLs:</h3>
+        <div id="loginUrls">Loading...</div>
+    </div>
+    
+    <h3>Test OAuth2 Login:</h3>
+    <div id="oauthButtons">
+        <a href="/oauth2/authorization/google" class="oauth-button google-btn">Login with Google</a>
+        <a href="/oauth2/authorization/github" class="oauth-button github-btn">Login with GitHub</a>
+    </div>
+    
+    <div class="info">
+        <h3>Current URL Parameters:</h3>
+        <div id="urlParams">No parameters found</div>
+    </div>
+
+    <script>
+        // Check available OAuth2 providers
+        fetch('/api/v1/oauth2/providers')
+            .then(response => response.json())
+            .then(data => {
+                const providersDiv = document.getElementById('providers');
+                let html = '';
+                for (const [provider, available] of Object.entries(data)) {
+                    html += `<p><strong>${provider}:</strong> ${available ? '✅ Available' : '❌ Not configured'}</p>`;
+                }
+                providersDiv.innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById('providers').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            });
+
+        // Get login URLs
+        fetch('/api/v1/oauth2/login-urls')
+            .then(response => response.json())
+            .then(data => {
+                const loginUrlsDiv = document.getElementById('loginUrls');
+                let html = '';
+                for (const [provider, url] of Object.entries(data)) {
+                    html += `<p><strong>${provider}:</strong> <code>${url}</code></p>`;
+                }
+                loginUrlsDiv.innerHTML = html;
+            })
+            .catch(error => {
+                document.getElementById('loginUrls').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            });
+
+        // Check URL parameters (for OAuth2 callback)
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const params = {};
+            for (const [key, value] of urlParams) {
+                params[key] = value;
+            }
+            
+            if (Object.keys(params).length > 0) {
+                const paramsDiv = document.getElementById('urlParams');
+                let html = '<ul>';
+                for (const [key, value] of Object.entries(params)) {
+                    html += `<li><strong>${key}:</strong> ${value}</li>`;
+                }
+                html += '</ul>';
+                paramsDiv.innerHTML = html;
+            }
+        }
+
+        // Check on page load
+        checkUrlParams();
+    </script>
+</body>
+</html>
+
